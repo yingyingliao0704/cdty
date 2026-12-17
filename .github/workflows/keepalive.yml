@@ -1,0 +1,33 @@
+name: Supabase Keep Alive
+
+# 免费版 Supabase 连续 7 天没有请求会被自动暂停（项目会显示 Project is paused）。
+# 这里每 3 天自动向数据库发一次真实查询，让项目保持活跃。
+on:
+  schedule:
+    - cron: '0 2 */3 * *'   # UTC 02:00，每 3 天一次
+  workflow_dispatch:        # 也可以在 Actions 页面手动点一次
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 向 Supabase 发一次真实数据查询
+        env:
+          SUPABASE_URL: https://szpxpydisevcemtkozsb.supabase.co
+          SUPABASE_KEY: sb_publishable_b1gM1VmSpCQTt0jFjZvJhw_PqIVvJD3
+        run: |
+          set -e
+          echo "—— 认证服务健康检查 ——"
+          curl -s -m 20 -o /dev/null -w "auth health: %{http_code}\n" \
+            "$SUPABASE_URL/auth/v1/health"
+          echo "—— 真实数据库查询（RLS 下应为 200 + 空数组）——"
+          code=$(curl -s -m 20 -o /tmp/out.json -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/orders?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_KEY")
+          echo "rest query: $code"
+          head -c 200 /tmp/out.json; echo
+          if [ "$code" != "200" ]; then
+            echo "::error::数据库未返回 200，可能被暂停或密钥失效，请到 Supabase 控制台查看"
+            exit 1
+          fi
