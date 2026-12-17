@@ -22,6 +22,19 @@
     });
   }
 
+  /* 云端不可达：标记并只提示一次，避免用户把「数据库连不上」误当成「密码错」 */
+  var cloudWarned = false;
+  function markCloudDown () {
+    cloudDown = true;
+    if (cloudWarned) return;
+    cloudWarned = true;
+    try {
+      if (window.CDTY && window.CDTY.toast) {
+        window.CDTY.toast('云端数据库暂时连不上，已切到本机演示模式（数据不会同步到后台）', 'err');
+      }
+    } catch (e) {}
+  }
+
   /* 演示管理员手机号（云端模式下由 profiles 表 role=admin 指定；本地兜底用） */
   var ADMIN_PHONE = '13826569293', ADMIN_PASS = 'admin123';
 
@@ -118,7 +131,7 @@
               self.setSession({ uid: uid, name: name, phone: phone, email: email, role: 'customer' });
             });
         })
-        .catch(function (err) { cloudDown = true; localRegister(); throw err; });
+        .catch(function (err) { markCloudDown(); localRegister(); throw err; });
     },
 
     /* ----- 登录 ----- */
@@ -140,7 +153,7 @@
             self.setSession({ uid: uid, name: p.name, phone: p.phone, email: email, role: p.role });
           });
         })
-        .catch(function (err) { cloudDown = true; localLogin(); throw err; });
+        .catch(function (err) { markCloudDown(); localLogin(); throw err; });
     },
 
     /* ----- 退出 ----- */
@@ -162,7 +175,7 @@
           self.saveOrders(rows);
           return rows;
         })
-        .catch(function () { cloudDown = true; return self.listOrdersSync(); });
+        .catch(function () { markCloudDown(); return self.listOrdersSync(); });
     },
     addOrder: function (o) {
       var self = this;
@@ -173,7 +186,7 @@
       return sbClient.from('orders').insert(row).then(function (res) {
         if (res.error) throw res.error;
         localAdd();
-      }).catch(function () { cloudDown = true; localAdd(); });
+      }).catch(function () { markCloudDown(); localAdd(); });
     },
     updateOrder: function (id, patch) {
       var self = this;
@@ -192,7 +205,7 @@
       return sbClient.from('orders').update(rowPatch).eq('order_no', id).then(function (res) {
         if (res.error) throw res.error;
         localUpdate();
-      }).catch(function () { cloudDown = true; localUpdate(); });
+      }).catch(function () { markCloudDown(); localUpdate(); });
     },
 
     /* 本地缓存直读（兜底与镜像用） */
