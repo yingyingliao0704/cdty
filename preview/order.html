@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="查看本人提交的询价单、参考估价与业务员报价。">
+<meta name="site-version" content="v20261207-02">
+<title>我的订单 · 诚达通运</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230F2A4A'/%3E%3Cpath d='M14 42 Q 32 18 50 42' stroke='%23F26A21' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='14' cy='42' r='7' fill='%23FFFFFF'/%3E%3Ccircle cx='50' cy='42' r='7' fill='%23F26A21'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<header class="nav" id="topNav">
+  <div class="container nav-inner">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="诚达通运Logo">
+      <span class="brand-name">诚达通运<small>深圳市诚达通运货运代理有限公司</small></span>
+    </a>
+    <nav class="nav-links" aria-label="主导航"><a href="index.html" data-page="index.html">首页</a>
+<a href="about.html" data-page="about.html">关于我们</a>
+<a href="services.html" data-page="services.html">核心服务</a>
+<a href="process.html" data-page="process.html">货运流程</a>
+<a href="quote.html" data-page="quote.html">报价下单</a>
+<a href="track.html" data-page="track.html">运单查询</a>
+<a href="contact.html" data-page="contact.html">联系我们</a></nav>
+    <div class="nav-right" id="navAuth"></div>
+    <button class="nav-toggle" id="navToggle" aria-label="打开菜单" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="index.html" data-page="index.html">首页</a>
+<a href="about.html" data-page="about.html">关于我们</a>
+<a href="services.html" data-page="services.html">核心服务</a>
+<a href="process.html" data-page="process.html">货运流程</a>
+<a href="quote.html" data-page="quote.html">报价下单</a>
+<a href="track.html" data-page="track.html">运单查询</a>
+<a href="contact.html" data-page="contact.html">联系我们</a>
+    <div class="m-auth" id="mAuth"></div>
+    <div class="m-tel"><a class="btn-tel" href="tel:13826569293">电话咨询 13826569293</a></div>
+  </div>
+</header>
+<main>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">My Orders</span>
+      <h2>我的询价单 / 订单</h2>
+      <p>这里只显示您本人提交的询价单；参考估价由系统估算，业务员报价以后台确认为准。</p>
+    </div>
+    <div id="orderBox"></div>
+  </div>
+</section>
+
+
+<script>
+window.__pageInit = function () {
+  var box = document.getElementById('orderBox');
+  if (!CDTY.requireLogin()) return;
+  var me = CDTY.currentUser();
+
+  function esc (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function badgeCls (s) { return s === '待报价' ? 'wait' : 'done'; }
+  function money (v) { return (v == null || v === '') ? '—' : Number(v).toFixed(2) + ' 元'; }
+
+  function render (orders) {
+    orders = (orders || []).filter(function (o) {
+      return o.uid === me.uid || o.uid === me.phone || o.contact === me.phone;
+    });
+    if (!orders.length) {
+      box.innerHTML = '<div class="empty-box"><div class="big">还没有询价单</div><p>先去选择渠道、估算运费并提交下单。</p><div style="margin-top:20px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-primary btn-sm" href="quote.html">去报价下单</a></div></div>';
+      return;
+    }
+    var rows = orders.map(function (o) {
+      var q = o.quote != null && o.quote !== '' ? Number(o.quote).toFixed(2) + ' 元' : '待报价';
+      return '<tr>' +
+        '<td>' + esc(o.id) + '</td>' +
+        '<td>' + esc(o.time) + '</td>' +
+        '<td>' + esc(o.channel) + '</td>' +
+        '<td>' + o.pieces + ' 件' + (o.weight ? ' / ' + o.weight + 'kg' : '') + '</td>' +
+        '<td><b>' + money(o.est) + '</b></td>' +
+        '<td>' + q + '</td>' +
+        '<td><span class="badge ' + badgeCls(o.status) + '">' + esc(o.status) + '</span></td>' +
+        '<td>' + esc(o.note || o.adminNote || '—') + '</td>' +
+        '</tr>';
+    }).join('');
+    box.innerHTML = '<div class="order-table-wrap"><table class="order-table"><thead><tr><th>订单号</th><th>提交时间</th><th>渠道</th><th>件数 / 重量</th><th>参考估价</th><th>业务员报价</th><th>状态</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  CDTY.listOrders().then(render).catch(function () {
+    box.innerHTML = '<div class="empty-box"><div class="big">加载失败</div><p>订单列表暂时打不开，请稍后重试或致电 13826569293。</p></div>';
+  });
+};
+</script>
+
+</main>
+<div class="float-box">
+  <a class="float-btn tel" href="tel:13826569293" aria-label="电话咨询">
+    <svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+    <span class="tip">电话咨询 13826569293</span>
+  </a>
+  <button class="float-btn" id="toTop" aria-label="返回顶部">
+    <svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+    <span class="tip">返回顶部</span>
+  </button>
+</div>
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="f-brand"><span class="logo-wrap"><img src="assets/logo.png" alt="诚达通运Logo"></span><b>诚达通运</b></div>
+        <p class="footer-slogan">信诚则达 · 全心服务</p>
+        <p>深圳市诚达通运货运代理有限公司，专注日本专线，为跨境电商提供空运、海运、小包与海外仓一站式物流服务。</p>
+      </div>
+      <div>
+        <h4>快速导航</h4>
+        <p><a href="about.html">关于我们</a></p>
+        <p><a href="services.html">核心服务</a></p>
+        <p><a href="process.html">货运流程</a></p>
+        <p><a href="quote.html">报价下单</a></p>
+      </div>
+      <div>
+        <h4>联系我们</h4>
+        <p>联系人：张志敏</p>
+        <p>电话 / 微信：<a href="tel:13826569293">13826569293</a></p>
+        <p>地址：深圳市宝安区航城街道后瑞社区瑞康路9号一楼</p>
+      </div>
+      <div>
+        <h4>扫码联系</h4>
+        <div class="footer-qr">
+          <div class="qr-mini" style="border-style:solid;border-color:rgba(255,255,255,.2);background:#fff;padding:4px">
+            <img src="assets/img/wechat-qr.jpg" alt="微信二维码" style="width:100%;height:100%;object-fit:contain;border-radius:3px">
+          </div>
+          <p>扫码添加微信<br><small>张志敏 13826569293</small></p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 深圳市诚达通运货运代理有限公司 版权所有</div>
+  </div>
+</footer>
+<script src="https://fastly.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
