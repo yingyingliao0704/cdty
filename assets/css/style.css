@@ -50,6 +50,10 @@ a{color:inherit;text-decoration:none}
 .mobile-menu a.active{color:var(--blue);font-weight:700;border-left-color:var(--blue);background:var(--blue-soft)}
 .mobile-menu .m-tel{margin:12px 22px 6px}
 .mobile-menu .m-tel .btn-tel{display:flex;justify-content:center;width:100%;color:#fff;border-left:none;font-size:15px;padding:14px 18px}
+.mobile-menu .m-auth{margin:12px 22px 0;display:flex;flex-direction:column;gap:10px}
+.mobile-menu .m-auth .btn-tel{display:flex;justify-content:center;width:100%;color:#fff;border-left:none;font-size:15px;padding:13px 18px}
+.mobile-menu .m-auth .nav-greet{justify-content:center;text-align:center;padding:4px 0;font-weight:600}
+.mobile-menu .m-auth .nav-greet.active{border-left-color:transparent}
 
 /* ===== Hero ===== */
 .hero{position:relative;background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,var(--navy3) 100%);color:#fff;overflow:hidden}

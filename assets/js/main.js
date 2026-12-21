@@ -285,28 +285,35 @@
     toTop.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   }
 
-  /* ===== 登录态展示：导航右上角替换为“我的订单 / 退出” ===== */
+  /* ===== 登录态展示：桌面右上角 + 手机汉堡菜单都替换为“我的订单 / 退出” ===== */
   function renderAuthNav () {
-    var box = document.getElementById('navAuth');
-    if (!box) return;
+    var boxes = ['navAuth', 'mAuth'].map(function (id) {
+      return document.getElementById(id);
+    }).filter(Boolean);
+    if (!boxes.length) return;
     var u = CDTY.currentUser();
+    var html;
     if (u) {
       var adminLink = u.role === 'admin' ? '<a class="btn-tel" href="admin.html" style="background:var(--orange)">后台管理</a>' : '';
       var greet = (u.name && u.name.indexOf('@') < 0) ? u.name : '用户';
-      box.innerHTML =
+      html =
         '<a class="nav-tel nav-greet" href="order.html" style="font-size:14px">你好，' + escapeHtml(greet) + '</a>' +
         adminLink +
         '<a class="btn-tel" href="order.html">我的订单</a>' +
-        '<button class="btn-tel" id="logoutBtn" style="background:var(--navy3)">退出</button>';
-      var lb = document.getElementById('logoutBtn');
-      if (lb) lb.addEventListener('click', function () {
-        CDTY.logoutAccount().then(function () { location.href = 'index.html'; });
-      });
+        '<button class="btn-tel m-logout" style="background:var(--navy3)">退出</button>';
     } else {
-      box.innerHTML =
+      html =
         '<a class="btn-tel" href="login.html">登录</a>' +
         '<a class="btn-tel" href="register.html" style="background:var(--orange)">注册</a>';
     }
+    boxes.forEach(function (box) { box.innerHTML = html; });
+    boxes.forEach(function (box) {
+      box.querySelectorAll('.m-logout').forEach(function (b) {
+        b.addEventListener('click', function () {
+          CDTY.logoutAccount().then(function () { location.href = 'index.html'; });
+        });
+      });
+    });
   }
   function escapeHtml (s) {
     return String(s).replace(/[&<>"']/g, function (c) {
