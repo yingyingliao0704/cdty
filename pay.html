@@ -88,7 +88,7 @@ window.__pageInit = function () {
           '<div class="pay-row"><span>支付方式</span><b>' + esc(info.method) + '</b></div>' +
           '<div class="pay-row"><span>交易流水号</span><b>' + esc(info.payNo) + '</b></div>' +
           '<div class="pay-row"><span>支付时间</span><b>' + esc(info.paidAt) + '</b></div>' +
-          '<div class="pay-row"><span>订单状态</span><b>' + esc(o.status) + '</b></div>' +
+          '<div class="pay-row"><span>订单状态</span><b>' + esc(o.status) + ' · 已付款</b></div>' +
         '</div>' +
         '<div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap">' +
           '<a class="btn btn-primary btn-sm" href="order.html">返回我的订单</a>' +
@@ -125,7 +125,7 @@ window.__pageInit = function () {
           '<div class="pay-note" style="margin-bottom:16px">订单号 ' + esc(o.id) + '</div>' +
           '<div class="pay-row"><span>渠道</span><b>' + esc(o.channel || '—') + '</b></div>' +
           '<div class="pay-row"><span>件数 / 重量</span><b>' + o.pieces + ' 件' + (o.weight ? ' / ' + o.weight + 'kg' : '') + '</b></div>' +
-          '<div class="pay-row"><span>参考估价</span><b>¥' + money(o.est) + '</b></div>' +
+          '<div class="pay-row"><span>下单估价</span><b style="color:var(--text-muted,#6B7A90);font-weight:600">¥' + money(o.est) + '</b></div>' +
           '<div class="pay-row"><span>提交时间</span><b>' + esc(o.time) + '</b></div>' +
           '<div style="margin-top:20px">' +
             '<button class="btn btn-orange" id="payBtn" style="width:100%">确认支付 ¥' + amount + '</button>' +

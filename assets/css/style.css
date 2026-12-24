@@ -263,6 +263,10 @@ a{color:inherit;text-decoration:none}
 .admin-card b{font-size:22px;color:var(--navy)}
 .admin-card span{display:block;font-size:13px;color:var(--text);margin-top:4px}
 .admin-table input[type=number],.admin-table select,.admin-table input[type=text]{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-family:inherit;background:#fff;color:var(--ink)}
+.admin-table .order-table{min-width:1120px}
+.admin-table .order-table select{min-width:92px}
+.admin-table .order-table td small{color:var(--text);line-height:1.5}
+.admin-table .order-table td:last-child,.admin-table .order-table th:last-child{white-space:nowrap}
 .admin-tip{margin-top:16px;padding:12px 14px;border-radius:8px;background:#E3F2FD;color:#1565C0;font-size:13.5px;display:none}
 .admin-tip.show{display:block}
 
