@@ -258,7 +258,7 @@ a{color:inherit;text-decoration:none}
 .order-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius)}
 .empty-box{padding:50px 20px;text-align:center;color:var(--text)}
 .empty-box .big{font-size:18px;font-weight:700;color:var(--navy);margin-bottom:8px}
-.admin-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:20px}
+.admin-summary{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:20px}
 .admin-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:18px;text-align:center}
 .admin-card b{font-size:22px;color:var(--navy)}
 .admin-card span{display:block;font-size:13px;color:var(--text);margin-top:4px}
@@ -366,4 +366,37 @@ a{color:inherit;text-decoration:none}
   .hero-bg{animation:none}
   .reveal{opacity:1;transform:none}
   .hero-tag,.hero h1,.hero p.lead,.hero-entry{opacity:1 !important}
+}
+
+/* ===== 虚拟收银台 ===== */
+.pay-wrap{display:grid;grid-template-columns:1fr;gap:20px;max-width:980px;margin:0 auto}
+.pay-methods{display:grid;gap:12px}
+.pay-method{position:relative;display:flex;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:var(--radius);padding:15px 16px;cursor:pointer;background:#fff;transition:border-color .2s,background .2s,box-shadow .2s}
+.pay-method input{position:absolute;opacity:0;pointer-events:none}
+.pay-method .pm-logo{flex:none;width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;letter-spacing:1px}
+.pm-wechat{background:#09BB07}
+.pm-alipay{background:#1677FF}
+.pm-bank{background:var(--navy)}
+.pay-method .pm-t{display:block;font-size:15.5px;font-weight:700;color:var(--navy);line-height:1.4}
+.pay-method .pm-d{display:block;font-size:12.5px;color:var(--text);line-height:1.5}
+.pay-method.checked{border-color:var(--orange);background:#FFF8F3;box-shadow:0 6px 18px rgba(242,106,33,.14)}
+.pay-side-head{font-size:13px;font-weight:700;letter-spacing:2px;color:var(--text);text-transform:uppercase}
+.pay-amount{font-size:34px;font-weight:900;color:var(--orange-deep);line-height:1.25;margin:4px 0 2px}
+.pay-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px;color:var(--text)}
+.pay-row:last-of-type{border-bottom:none}
+.pay-row b{color:var(--navy);font-weight:700;text-align:right;word-break:break-all}
+.pay-note{font-size:12.5px;color:var(--text);line-height:1.7}
+.pay-success{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 12px 34px rgba(11,43,82,.08);padding:44px 24px 38px;text-align:center;max-width:720px;margin:0 auto}
+.pay-ok-icon{width:74px;height:74px;border-radius:50%;background:#E8F5E9;display:flex;align-items:center;justify-content:center;margin:0 auto 18px}
+.pay-ok-icon svg{width:38px;height:38px;stroke:var(--green);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.pay-receipt{max-width:520px;margin:26px auto 0;text-align:left;background:var(--bg-soft);border:1px solid var(--line);border-radius:var(--radius);padding:6px 20px}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;vertical-align:-3px;margin-right:8px;animation:cdtySpin .7s linear infinite}
+@keyframes cdtySpin{to{transform:rotate(360deg)}}
+.badge.paid{background:#E8F5E9;color:var(--green)}
+.badge.unpaid{background:#FFF3E0;color:#E65100}
+.muted-sm{font-size:12.5px;color:var(--text)}
+
+@media (min-width:768px){
+  .pay-wrap{grid-template-columns:1.1fr .9fr;align-items:start}
+  .admin-summary{grid-template-columns:repeat(5,1fr)}
 }

@@ -48,7 +48,7 @@
     <div class="section-head center">
       <span class="eyebrow">My Orders</span>
       <h2>我的询价单 / 订单</h2>
-      <p>这里只显示您本人提交的询价单；参考估价由系统估算，业务员报价以后台确认为准。</p>
+      <p>这里只显示您本人提交的询价单；参考估价由系统估算，业务员报价以后台确认为准。业务员报价后可在本页直接完成付款。</p>
     </div>
     <div id="orderBox"></div>
   </div>
@@ -74,7 +74,20 @@ window.__pageInit = function () {
       return;
     }
     var rows = orders.map(function (o) {
-      var q = o.quote != null && o.quote !== '' ? Number(o.quote).toFixed(2) + ' 元' : '待报价';
+      var hasQuote = o.quote != null && o.quote !== '';
+      var q = hasQuote ? Number(o.quote).toFixed(2) + ' 元' : '待报价';
+      var paid = o.payStatus === '已支付';
+      var payCell = paid
+        ? '<span class="badge done">已付款</span><br><small>' + esc(o.payMethod || '') + '</small>'
+        : '<span class="badge wait">未付款</span>';
+      var actCell;
+      if (paid) {
+        actCell = '<a class="btn btn-ghost btn-sm" href="pay.html?no=' + encodeURIComponent(o.id) + '">支付凭证</a>';
+      } else if (hasQuote) {
+        actCell = '<a class="btn btn-orange btn-sm" href="pay.html?no=' + encodeURIComponent(o.id) + '">去付款</a>';
+      } else {
+        actCell = '<span class="muted-sm">等待报价</span>';
+      }
       return '<tr>' +
         '<td>' + esc(o.id) + '</td>' +
         '<td>' + esc(o.time) + '</td>' +
@@ -83,10 +96,11 @@ window.__pageInit = function () {
         '<td><b>' + money(o.est) + '</b></td>' +
         '<td>' + q + '</td>' +
         '<td><span class="badge ' + badgeCls(o.status) + '">' + esc(o.status) + '</span></td>' +
-        '<td>' + esc(o.note || o.adminNote || '—') + '</td>' +
+        '<td>' + payCell + '</td>' +
+        '<td>' + actCell + '</td>' +
         '</tr>';
     }).join('');
-    box.innerHTML = '<div class="order-table-wrap"><table class="order-table"><thead><tr><th>订单号</th><th>提交时间</th><th>渠道</th><th>件数 / 重量</th><th>参考估价</th><th>业务员报价</th><th>状态</th><th>备注</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    box.innerHTML = '<div class="order-table-wrap"><table class="order-table"><thead><tr><th>订单号</th><th>提交时间</th><th>渠道</th><th>件数 / 重量</th><th>参考估价</th><th>业务员报价</th><th>状态</th><th>支付</th><th>操作</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
   CDTY.listOrders().then(render).catch(function () {
     box.innerHTML = '<div class="empty-box"><div class="big">加载失败</div><p>订单列表暂时打不开，请稍后重试或致电 13826569293。</p></div>';

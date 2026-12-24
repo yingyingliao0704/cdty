@@ -69,10 +69,14 @@ window.__pageInit = function () {
   function renderSummary (orders) {
     var pending = orders.filter(function (o) { return o.status === '待报价'; }).length;
     var quoted = orders.filter(function (o) { return o.status === '已报价' || o.status === '已完成'; }).length;
+    var paidList = orders.filter(function (o) { return o.payStatus === '已支付'; });
+    var paidSum = paidList.reduce(function (n, o) { return n + Number(o.quote || 0); }, 0);
     document.getElementById('adminSummary').innerHTML =
       '<div class="admin-card"><b>' + orders.length + '</b><span>全部询价单</span></div>' +
       '<div class="admin-card"><b>' + pending + '</b><span>待报价</span></div>' +
-      '<div class="admin-card"><b>' + quoted + '</b><span>已报价 / 完成</span></div>';
+      '<div class="admin-card"><b>' + quoted + '</b><span>已报价 / 完成</span></div>' +
+      '<div class="admin-card"><b>' + paidList.length + '</b><span>已付款单数</span></div>' +
+      '<div class="admin-card"><b style="color:var(--orange-deep)">¥' + paidSum.toFixed(2) + '</b><span>已收款金额</span></div>';
   }
 
   function render (orders) {
@@ -98,6 +102,9 @@ window.__pageInit = function () {
           '<option value="已完成"' + (o.status === '已完成' ? ' selected' : '') + '>已完成</option>' +
         '</select></td>' +
         '<td><input type="text" class="f-note" placeholder="内部备注" value="' + note + '"></td>' +
+        '<td>' + (o.payStatus === '已支付'
+            ? '<span class="badge done">已付款</span><br><small>' + esc(o.payMethod || '') + '<br>' + esc(o.payNo || '') + '<br>' + esc(o.paidAt || '') + '</small>'
+            : '<span class="badge wait">未付款</span>') + '</td>' +
         '<td><button class="btn btn-primary btn-sm" data-save>保存</button></td>' +
         '</tr>';
     }).join('');

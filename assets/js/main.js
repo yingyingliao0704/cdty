@@ -197,15 +197,66 @@
       }
       if (!CLOUD || cloudDown) { localUpdate(); return Promise.resolve(); }
       var rowPatch = {};
+      var payPatch = false;
       if (patch.quote !== undefined) rowPatch.quote_fee = patch.quote;
       if (patch.status !== undefined) rowPatch.status = patch.status;
       if (patch.adminNote !== undefined) rowPatch.admin_note = patch.adminNote;
       if (patch.note !== undefined) rowPatch.note = patch.note;
+      if (patch.payStatus !== undefined) { rowPatch.pay_status = patch.payStatus; payPatch = true; }
+      if (patch.payMethod !== undefined) { rowPatch.pay_method = patch.payMethod; payPatch = true; }
+      if (patch.payNo !== undefined) { rowPatch.pay_no = patch.payNo; payPatch = true; }
+      if (patch.paidAt !== undefined) { rowPatch.paid_at = patch.paidAt; payPatch = true; }
       rowPatch.updated_at = new Date().toISOString();
       return sbClient.from('orders').update(rowPatch).eq('order_no', id).then(function (res) {
         if (res.error) throw res.error;
         localUpdate();
-      }).catch(function () { markCloudDown(); localUpdate(); });
+      }).catch(function (err) {
+        // 支付字段尚未建表时，明确提示，不要误判成云端整体不可用
+        var msg = (err && (err.message || err.details || err.hint)) || '';
+        if (payPatch && /column|schema cache|pay_status|pay_method|pay_no|paid_at/i.test(msg)) {
+          if (window.CDTY && CDTY.toast) CDTY.toast('数据库缺少支付字段，请先执行支付补丁 SQL', 'err');
+          throw err;
+        }
+        markCloudDown(); localUpdate();
+      });
+    },
+
+    /* 虚拟付款：云端走 pay_order 函数（客户无法篡改报价），离线走本地 */
+    payOrder: function (orderId, method) {
+      var self = this;
+      var payNo = 'PAY' + Date.now() + Math.floor(Math.random() * 900 + 100);
+      var nowStr = new Date().toLocaleString('zh-CN');
+      function localPay () {
+        var l = self.listOrdersSync();
+        l.forEach(function (x) {
+          if (x.id === orderId && x.payStatus !== '已支付') {
+            x.payStatus = '已支付'; x.payMethod = method; x.payNo = payNo; x.paidAt = nowStr;
+          }
+        });
+        self.saveOrders(l);
+        return { payNo: payNo, payMethod: method, paidAt: nowStr };
+      }
+      if (!CLOUD || cloudDown) return Promise.resolve(localPay());
+      return withTimeout(sbClient.rpc('pay_order', { p_order_no: orderId, p_method: method }), 8000)
+        .then(function (res) {
+          if (res.error) throw res.error;
+          var d = res.data || {};
+          localPay();
+          return {
+            payNo: d.pay_no || payNo,
+            payMethod: d.method || method,
+            paidAt: d.paid_at || nowStr
+          };
+        })
+        .catch(function (err) {
+          var msg = (err && (err.message || err.details)) || '';
+          // 云端明确拒绝（已支付 / 未报价 / 函数不存在）时不静默转本地，避免出现假的支付成功
+          if (/已支付|尚未报价|不存在|不属于|不支持|function|schema cache|does not exist/i.test(msg)) {
+            throw err;
+          }
+          markCloudDown();
+          return localPay();
+        });
     },
 
     /* 本地缓存直读（兜底与镜像用） */
@@ -250,7 +301,11 @@
       category: r.cargo_type || '',
       pieces: Number(r.pieces), weight: Number(r.weight),
       est: r.estimate_fee, quote: r.quote_fee,
-      adminNote: r.admin_note || '', status: r.status, note: r.note || ''
+      adminNote: r.admin_note || '', status: r.status, note: r.note || '',
+      payStatus: r.pay_status || '未支付',
+      payMethod: r.pay_method || '',
+      payNo: r.pay_no || '',
+      paidAt: r.paid_at ? new Date(r.paid_at).toLocaleString('zh-CN') : ''
     };
   }
 
